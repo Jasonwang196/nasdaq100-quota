@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>纳斯达克100基金每日额度查询</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1><span class="logo">纳指100</span> · 每日额度查询</h1>
+      <div class="sub">支付宝代销额度 × 基金公司直销APP额度 · 实时数据 · 每日额度上限</div>
+    </div>
+    <div class="controls">
+      <label>自动刷新
+        <select id="sel-auto">
+          <option value="0">关闭</option>
+          <option value="1">每1分钟</option>
+          <option value="5">每5分钟</option>
+          <option value="15">每15分钟</option>
+          <option value="30">每30分钟</option>
+        </select>
+      </label>
+      <button id="btn-normal-only" class="btn btn-plain btn-toggle" aria-pressed="false" title="仅显示处于正常申购的项目（作用于支付宝代销 / 基金公司直销页面）"><span class="toggle-dot"></span>正常申购</button>
+      <button id="btn-refresh" class="btn">刷新数据</button>
+      <button id="btn-export" class="btn btn-plain">导出CSV</button>
+    </div>
+  </header>
+
+  <div class="top-meta">
+    <span>名单快照：<b id="meta-snapshot">—</b></span>
+    <span>限额/申购状态更新：<b id="meta-t8-time">—</b></span>
+    <span>蚂蚁代销状态更新：<b id="meta-ant-time">—</b></span>
+  </div>
+
+  <div id="err-box"></div>
+  <div id="ant-progress"></div>
+
+  <!-- Tab 切换（按钮上显示各自汇总额度） -->
+  <nav class="tabs">
+    <button class="tab active" data-tab="alipay">
+      <span class="tab-no">1</span>
+      <span class="tab-txt"><b>支付宝代销</b><small>指数+ETF联接</small></span>
+      <span class="tab-sum" id="tab-sum-alipay">—</span>
+    </button>
+    <button class="tab" data-tab="direct">
+      <span class="tab-no">2</span>
+      <span class="tab-txt"><b>基金公司直销</b><small>指数</small></span>
+      <span class="tab-sum" id="tab-sum-direct">—</span>
+    </button>
+    <button class="tab" data-tab="total">
+      <span class="tab-no">3</span>
+      <span class="tab-txt"><b>每日额度上限</b><small>代销+直销</small></span>
+      <span class="tab-sum" id="tab-sum-total">—</span>
+    </button>
+  </nav>
+
+  <!-- ============ ① 支付宝代销 ============ -->
+  <section id="tab-panel-alipay" class="tab-panel active">
+    <h2>① 支付宝代销 纳斯达克100基金 <span class="num">指数 + ETF联接 · 每日额度</span></h2>
+    <div class="list-toolbar">
+      <div class="count-bar" id="count-bar-alipay"></div>
+      <label class="switch-inline"><input type="checkbox" id="chk-hide-link"> 隐藏ETF联接基金</label>
+    </div>
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th>基金公司</th><th>代码</th><th>基金名称</th><th>代销状态</th><th>代销额度</th>
+            <th>说明</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="tbl-alipay-body"></tbody>
+      </table>
+    </div>
+
+    <details class="help">
+      <summary>计算规则</summary>
+      <div class="body">
+            <div class="legend legend-in-help">
+        <span><span class="li-red">●</span> 红 = 暂停申购（代销额度 = 0）</span>
+        <span><span class="li-red">●</span> 额度 &lt; 5 元 = 不建议申购、不计入</span>
+        <span><span class="li-green">●</span> 绿 = 正常申购（代销额度 &gt; 0）</span>
+        <span><span class="tag-corrected">修正</span> 人工核对修正</span>
+      </div>
+        <ul>
+          <li><b>范围：</b>支付宝（蚂蚁基金销售）代销的纳指100指数基金与ETF联接基金（人民币份额）。</li>
+          <li><b>代销状态：</b>代销额度 &gt; 0 → 正常申购（绿）；代销额度 = 0 → 暂停申购（红）；额度未知 → 待核实。</li>
+          <li><b>额度口径：</b>基金公司公告限额（蚂蚁页面所示）；不限购显示"不限"，汇总按 ∞。额度 &lt; 5 元/日 → <b>不建议申购</b>（红）且<b>不计入总额度</b>。</li>
+          <li><b>修正数据：</b>天弘D 022525 代销额度 100元/日（2026-09-18 公告：D类单日累计限100元）；摩根A 019172 代销额度 1元/日（2026-12-18 公告：代销机构限额1元）——页面带 <span class="tag-corrected">修正</span> 标签。接口给出明确最新限额（限大额 &gt; 0 / 开放申购）或蚂蚁显示"暂停销售"时以实时数据为准；修正值仅在接口缺失/误报时兜底（摩根A 接口误报暂停时仍按公告修正）。</li>
+          <li><b>数据来源：</b>天天基金 <span class="mono">Fund_JJJZ_Data.aspx?t=8</span>（公告·代销口径）+ fund123.cn 蚂蚁销售状态（实时/快照）；名单快照见页面顶部。</li>
+          <li><b>"正常申购"按钮：</b>仅在①②页生效，开启后仅显示正常申购项目，关闭恢复全部；仅筛选列表，不影响汇总。</li>
+          <li><b>"隐藏ETF联接基金"开关：</b>打开后隐藏列表中的 ETF联接基金，仅显示指数基金；可与"正常申购"叠加；不持久化，刷新页面恢复默认关闭。</li>
+          <li><b>综合费率：</b>名称后"综合费率 X.XX%"取自各基金最新《基金产品资料概要》披露的<b>基金运作综合费率（年化）</b>；华安T、博时T、华泰柏瑞T 最新概要未披露，显示"费率未披露"。</li>
+          <li>渠道专属份额仅指 T 类份额；其余排除项见"已排除清单"。</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="sub-details">
+      <summary>渠道专属份额（仅 T 类 · 不在两渠道汇总范围内）</summary>
+      <div class="body">
+        <div class="table-box" style="margin-top:8px">
+          <table>
+            <thead><tr><th>基金公司</th><th>代码</th><th>基金名称</th><th>备注</th><th></th></tr></thead>
+            <tbody class="js-other-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <details class="sub-details">
+      <summary>已排除清单（不参与汇总）</summary>
+      <div class="body"><div class="js-excluded-wrap"></div></div>
+    </details>
+  </section>
+
+  <!-- ============ ② 基金公司直销 ============ -->
+  <section id="tab-panel-direct" class="tab-panel">
+    <h2>② 基金公司代销 纳斯达克100基金 <span class="num">仅指数 · 每日额度</span></h2>
+    <div class="list-toolbar">
+      <div class="count-bar" id="count-bar-direct"></div>
+      <label class="switch-inline"><input type="checkbox" id="chk-hide-zero"> 隐藏不计入项目</label>
+    </div>
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th>基金公司</th><th>代码</th><th>基金名称</th><th>直销状态</th><th>直销额度</th>
+            <th>计入额度</th><th>说明</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="tbl-direct-body"></tbody>
+      </table>
+    </div>
+
+    <details class="help">
+      <summary>计算规则</summary>
+      <div class="body">
+            <div class="legend legend-in-help">
+        <span><span class="li-red">●</span> 红 = 暂停申购（额度 = 0）</span>
+        <span><span class="li-red">●</span> 额度 &lt; 5 元 = 不建议申购、不计入</span>
+        <span><span class="li-green">●</span> 绿 = 正常申购（额度 &gt; 0）</span>
+        <span><span class="li-green">▍</span> 高亮行 = 计入额度 &gt; 0；淡色行 = 不计入</span>
+        <span><span class="badge badge-excess">超代销</span> 仅计超出部分</span>
+      <span><span class="badge badge-excess">无代销</span> 仅直销、无支付宝代销（全额计入）</span>
+        <span><span class="tag-corrected">修正</span> 直销额度按直销公告口径（如建信A/C 50元/日）</span>
+      </div>
+        <ul>
+          <li><b>范围：</b>基金公司直销APP/官网销售的纳指100<b>指数基金</b>（人民币份额）；全部 ETF联接基金与美元现汇/现钞份额已除外。</li>
+          <li><b>直销状态：</b>直销额度 &gt; 0 → 正常申购（绿）；直销额度 = 0 → 暂停申购（红）；额度未知 → 待核实。</li>
+          <li><b>计入额度：</b>与支付宝重叠的项目仅计"直销额度 − 代销额度"的超出部分（标注"超代销"）；支付宝无代销的指数基金全额计入（标注"无代销"）；额度 &lt; 5 元/日 → 不建议申购（红）且不计入。另：支付宝不限购（∞）时该项计 0；直销不限购时超出部分按 ∞ 计；支付宝额度待核实（未知）时按全额计入并标黄提示；直销额度待核实则计入"待核实"（不计金额）。</li>
+          <li><b>修正数据：</b>建信A/C 直销额度 50元/日（2026-08-19 公告，代销为10元）；南方I 直销额度 200元/日（2026-07-20 公告）；摩根A 直销额度 0（2026-12-18 公告：直销机构暂停申购）——页面带 <span class="tag-corrected">修正</span> 标签（直销额度修正按直销公告口径固定；t8 为代销口径，不覆盖直销修正）。</li>
+          <li><b>"正常申购"按钮：</b>仅在①②页生效，开启后仅显示直销额度 &gt; 0 的项目；<b>"隐藏不计入项目"</b>开关：仅显示计入额度 &gt; 0 的项目；两者可叠加，仅筛选列表，不影响汇总。</li>
+          <li><b>行高亮：</b>计入额度 &gt; 0 的项目（建信A、建信C、南方I）以浅绿底 + 左侧绿条高亮显示；不计入（计入额度 = 0 或待核实）的项目透明度更高、更淡。</li>
+          <li><b>综合费率：</b>名称后"综合费率 X.XX%"取自各基金最新《基金产品资料概要》披露的<b>基金运作综合费率（年化）</b>；华安T、博时T、华泰柏瑞T 最新概要未披露，显示"费率未披露"。</li>
+          <li><b>数据来源：</b>天天基金公告口径 + 基金公司直销公告核对；名单快照见页面顶部。</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="sub-details">
+      <summary>渠道专属份额（仅 T 类 · 不在两渠道汇总范围内）</summary>
+      <div class="body">
+        <div class="table-box" style="margin-top:8px">
+          <table>
+            <thead><tr><th>基金公司</th><th>代码</th><th>基金名称</th><th>备注</th><th></th></tr></thead>
+            <tbody class="js-other-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <details class="sub-details">
+      <summary>已排除清单（不参与汇总）</summary>
+      <div class="body"><div class="js-excluded-wrap"></div></div>
+    </details>
+  </section>
+
+  <!-- ============ ③ 每日额度上限 ============ -->
+  <section id="tab-panel-total" class="tab-panel">
+    <h2>③ 每日额度上限 <span class="num">= 支付宝代销总额 + 直销计入额度</span></h2>
+    <p class="section-desc">每日额度上限 = 支付宝代销 额度 + 基金公司直销 计入额度。两渠道额度独立相加；与支付宝重叠的直销额度只计超出部分；<b>&lt; 5 元/日不建议申购的额度已剔除</b>。规则详见下方"数据来源与计算规则"。</p>
+
+    <div class="calc-box">
+      <div class="calc-head">计算结果依据</div>
+      <div class="calc-row">
+        <div class="calc-term">
+          <div class="calc-label">支付宝代销 额度</div>
+          <div class="calc-value" id="sum-alipay">—</div>
+        </div>
+        <div class="calc-op">+</div>
+        <div class="calc-term">
+          <div class="calc-label">基金公司直销 计入额度</div>
+          <div class="calc-value" id="sum-direct">—</div>
+        </div>
+        <div class="calc-op">=</div>
+        <div class="calc-term calc-result">
+          <div class="calc-label">每日额度上限</div>
+          <div class="calc-value" id="sum-max">—</div>
+        </div>
+      </div>
+    </div>
+
+    <details class="help">
+      <summary>数据来源与计算规则</summary>
+      <div class="body">
+        <b>数据来源（实时）：</b>
+        <ul>
+          <li>申购状态 / 每日限额：天天基金 <span class="mono">Fund_JJJZ_Data.aspx?t=8</span>（基金公司公告 · 代销口径）。</li>
+          <li>支付宝销售状态：<span class="mono">fund123.cn</span>（蚂蚁基金销售官网），尽力实时刷新，失败用内置快照（<span id="help-snap"></span>）。</li>
+          <li>直销额度按基金公司<b>直销公告</b>核对（见下方"全部修正数据"）。</li>
+        </ul>
+        <b>全部修正数据（页面中带 <span class="tag-corrected">修正</span> 标签，已逐项对照公告核对）：</b>
+        <ul>
+          <li><b>天弘D 022525</b>：代销额度 <b>100元/日</b>（接口限额字段为0/缺失；2026-09-18 公告：D类仍按 9/1 公告单日累计限 100 元）。</li>
+          <li><b>摩根A 019172</b>：代销额度 <b>1元/日</b>（代销状态：正常申购）；直销额度 <b>0</b>（直销状态：暂停申购）。依据 2026-12-18 公告：代销机构限额 1 元、直销机构暂停申购，接口误返回暂停申购。</li>
+          <li><b>建信A 539001 / 建信C 012752</b>：直销额度 <b>50元/日</b>（2026-08-19 公告，8/20 起；代销渠道为 10 元/日，直销 A/C 各 50 元）。</li>
+          <li><b>南方I 021000</b>：直销额度 <b>200元/日</b>（2026-07-20 公告，7/21 起；接口返回 0 属数据缺失）。</li>
+        </ul>
+        <b>计算与显示规则：</b>
+        <ol>
+          <li><b>状态按额度判定</b>：代销额度 / 直销额度 <b>&gt; 0 → 正常申购</b>（绿）；<b>= 0 → 暂停申购</b>（红）；额度未知 → 待核实。</li>
+          <li><b>额度 &lt; 5 元/日 → 不建议申购</b>（红色），<b>不计入总额度</b>。</li>
+          <li><b>支付宝代销总额</b> = Σ 支付宝代销基金额度（≥5 元部分；不限购 = ∞）。</li>
+          <li><b>直销计入</b>：仅指数基金（ETF联接全部除外）；与支付宝重叠只计"直销超代销额度"的部分，支付宝无代销的指数基金全额计入；额度 &lt; 5 元不计入。</li>
+          <li><b>每日额度上限</b> = 支付宝代销总额 + 直销计入总额（两渠道额度独立相加）。</li>
+          <li><b>综合费率：</b>①②页各基金名称后的"综合费率 X.XX%"为最新《基金产品资料概要》披露的基金运作综合费率（年化）；华安T/博时T/华泰柏瑞T 最新概要未披露。</li>
+          <li><b>每日额度上限</b>页面仅显示计算结果依据：支付宝代销 额度 + 基金公司直销 计入额度 = 每日额度上限。</li>
+          <li>右上角<b>"正常申购"</b>按钮：<b>仅在①②页生效</b>（支付宝代销、基金公司直销），③页不受影响；筛选只影响列表显示，<b>不影响汇总额度</b>。</li>
+          <li>直销页<b>"隐藏不计入项目"</b>开关：打开后仅显示"计入额度 &gt; 0"的项目（当前为建信A、建信C、南方I），可与"正常申购"筛选叠加；不持久化，刷新页面恢复默认关闭。</li>
+          <li>支付宝页<b>"隐藏ETF联接基金"</b>开关：打开后隐藏 ETF联接基金、仅显示指数基金（37 → 15 只）；可与"正常申购"叠加（叠加显示 11 只）；仅筛选列表，不影响汇总；不持久化，刷新恢复关闭。</li>
+          <li>渠道专属份额仅指 <b>T 类份额</b>；F/E/D/I 等其他份额不归为渠道专属，属于排除清单的归入已排除清单。</li>
+          <li><b>特殊口径：</b>支付宝不限购（∞）时，直销计入 0（与支付宝重叠 · 不计入）；直销不限购时计"∞（超出部分不限）"；支付宝额度待核实（未知）时，直销按全额计入并标黄提示；直销额度待核实则计入"待核实"（不计金额）。</li>
+          <li><b>数据更新：</b>刷新/自动刷新会重拉 t8 限额与蚂蚁状态，并自动重算状态、额度、计入、汇总、统计条、徽标与筛选；支付宝代销额度在接口给出明确正限额或蚂蚁显示"暂停销售"时优先采用实时值。渠道名单快照、内置修正值、综合费率来自公告/快照，不随实时刷新改写；公告变化时请用"编辑"临时修正或更新 data.js。</li>
+        </ol>
+        <b>手动修正：</b>每行"✎ 编辑"可临时改代销/直销覆盖与额度（0 / 数字 / 不限）；点击"刷新数据"会清除手动修正并重新拉取最新数据、恢复内置修正值。<br>
+        <b>提示：</b>数据来自公开接口与基金公司公告，仅供参考，实际以各渠道页面为准；投资有风险。
+      </div>
+    </details>
+
+    <details class="sub-details">
+      <summary>渠道专属份额（仅 T 类 · 不在两渠道汇总范围内）</summary>
+      <div class="body">
+        <div class="table-box" style="margin-top:8px">
+          <table>
+            <thead><tr><th>基金公司</th><th>代码</th><th>基金名称</th><th>备注</th><th></th></tr></thead>
+            <tbody class="js-other-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <details class="sub-details">
+      <summary>已排除清单（不参与汇总）</summary>
+      <div class="body"><div class="js-excluded-wrap"></div></div>
+    </details>
+  </section>
+
+  <footer>
+    数据来源：天天基金（fund.eastmoney.com）、蚂蚁基金销售官网（fund123.cn）、基金公司公告。本页面仅为信息整理工具，投资有风险，决策需谨慎。
+  </footer>
+</div>
+
+<!-- 编辑弹窗 -->
+<div class="modal-mask" id="edit-modal">
+  <div class="modal">
+    <h3 id="edit-title"></h3>
+    <div id="edit-current"></div>
+    <div class="form-row">
+      <label>代销覆盖</label>
+      <select id="edit-alipay-on">
+        <option value="auto">自动（按快照/实时状态）</option>
+        <option value="yes">是（代销）</option>
+        <option value="no">否（无代销）</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>代销额度(元)</label>
+      <input type="text" id="edit-alipay-quota" placeholder="留空=自动；0=0元；数字=元/日；不限=不限购">
+    </div>
+    <div class="form-row">
+      <label>直销覆盖</label>
+      <select id="edit-direct-on">
+        <option value="auto">自动（默认判断）</option>
+        <option value="yes">是（覆盖）</option>
+        <option value="no">否（不覆盖）</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>直销额度(元)</label>
+      <input type="text" id="edit-direct-quota" placeholder="留空=自动；0=0元；数字=元/日；不限=不限购">
+    </div>
+    <div class="form-row">
+      <label>备注</label>
+      <input type="text" id="edit-note" placeholder="可选">
+    </div>
+    <div class="form-actions">
+      <button id="btn-edit-clear" class="btn btn-plain">恢复该基金默认</button>
+      <button id="btn-edit-close" class="btn btn-plain">取消</button>
+      <button id="btn-edit-save" class="btn">保存</button>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
