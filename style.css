@@ -174,6 +174,8 @@ td.co-name { font-weight: 600; color: #0f172a; white-space: nowrap; }
 .badge-excess { background: #fce7f3; color: #be185d; }
 .badge-fee { background: #eef2ff; color: #4338ca; }
 .badge-fee-na { background: #f1f5f9; color: #94a3b8; }
+.badge-shared { background: #fef3c7; color: #92400e; }
+.shared-note { color: #92400e; font-size: 12px; }
 .badge-warn-quota { background: var(--red-soft); color: #b91c1c; border: 1px solid #fecaca; }
 
 .tag-manual { font-size: 11px; color: #92400e; background: #fef3c7; border: 1px solid #fcd34d; border-radius: 4px; padding: 0 4px; margin-left: 4px; }

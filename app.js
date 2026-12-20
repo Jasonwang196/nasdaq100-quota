@@ -33,6 +33,10 @@
   // 已排除清单中的基金代码（这些基金既不在支付宝表也不在直销表/其他份额中）
   var EXCLUDED_SET = {};
   EXCLUDED.forEach(function (g) { (g.items || []).forEach(function (it) { EXCLUDED_SET[it.code] = true; }); });
+  // 共用额度组：同一只基金多个份额合并计算每日额度（如华泰柏瑞 A/C/I 共用 5 元/日）→ 汇总只计一次
+  var SHARED_GROUPS = (window.NQDATA && window.NQDATA.sharedQuotaGroups) || [];
+  var SHARED_BY_CODE = {};
+  SHARED_GROUPS.forEach(function (g) { (g.codes || []).forEach(function (c) { SHARED_BY_CODE[c] = g; }); });
 
   // 份额排序：A、C、D、E、F、I、LOF、T
   var SHARE_RANK = { A: 0, C: 1, D: 2, E: 3, F: 4, I: 5, LOF: 6, T: 7 };
@@ -273,7 +277,7 @@
       // 备注：手动编辑的备注优先，其次基金内置备注（用于渠道专属份额表备注列）
       var ov = state.overrides[f.code] || {};
       var note = (ov.note != null && ov.note !== '') ? ov.note : (f.note || '');
-      list.push({ fund: f, t8: row, alipay: a, direct: d, directEligible: directEligible, inc: inc, note: note });
+      list.push({ fund: f, t8: row, alipay: a, direct: d, directEligible: directEligible, inc: inc, note: note, shared: SHARED_BY_CODE[f.code] || null });
     }
     // 排序：基金公司（拼音序）→ 份额字母（A、C、D…）→ 代码
     list.sort(function (x, y) {
@@ -404,13 +408,36 @@
   }
 
   // ---------------- 渲染 ----------------
+  /* 支付宝代销汇总：共用额度组只计一次（组内各份额额度相同，取可用值；全为 0 → 0；全未知 → null） */
+  function sumAlipayQuotas(rows) {
+    var picked = [], done = {};
+    rows.forEach(function (r) {
+      var g = r.shared;
+      if (!g) { picked.push(r.alipay.quota); return; }
+      if (done[g.id]) return;
+      done[g.id] = true;
+      var qs = rows.filter(function (x) { return x.shared && x.shared.id === g.id; }).map(function (x) { return x.alipay.quota; });
+      if (qs.indexOf(Infinity) >= 0) picked.push(Infinity);
+      else {
+        var nums = qs.filter(function (v) { return v != null; });
+        picked.push(nums.length ? Math.max.apply(null, nums) : null);
+      }
+    });
+    return sumQuotas(picked, function (q) { return q; });
+  }
+  function sharedNoteText(r) {
+    var q = r.alipay ? r.alipay.quota : null;
+    var qt = q === Infinity ? '不限' : (q != null ? fmtYuan(q) + '/日' : '待核实');
+    return r.shared.label.replace('共用额度', '共用 ' + qt);
+  }
+
   function renderSummary(rows) {
     var alipayRows = rows.filter(function (r) { return r.alipay.on; });
     var directRows = rows.filter(function (r) { return r.directEligible; });
-    var at = sumQuotas(alipayRows, function (r) { return r.alipay.quota; });
-    // 支付宝代销按钮：分别统计 指数 / ETF联接
-    var atIndex = sumQuotas(alipayRows.filter(function (r) { return r.fund.kind === 'index'; }), function (r) { return r.alipay.quota; });
-    var atLink = sumQuotas(alipayRows.filter(function (r) { return r.fund.kind === 'link'; }), function (r) { return r.alipay.quota; });
+    var at = sumAlipayQuotas(alipayRows);
+    // 支付宝代销按钮：分别统计 指数 / ETF联接（共用额度组只计一次）
+    var atIndex = sumAlipayQuotas(alipayRows.filter(function (r) { return r.fund.kind === 'index'; }));
+    var atLink = sumAlipayQuotas(alipayRows.filter(function (r) { return r.fund.kind === 'link'; }));
     var dt = sumQuotas(directRows, function (r) { return r.inc.value; });
     var max = {
       finite: at.finite + dt.finite,
@@ -466,13 +493,17 @@
     var prevCo = null;
     items.forEach(function (r) {
       var f = r.fund, a = r.alipay, t = r.t8;
-      var noteHtml = a.label
-        ? ((a.warn ? '<span class="warn">⚠ ' : '') + esc(a.label) + (a.warn ? '</span>' : ''))
-        : '<span class="muted">—</span>';
+      var noteParts = [];
+      if (a.label) noteParts.push((a.warn ? '<span class="warn">⚠ ' : '') + esc(a.label) + (a.warn ? '</span>' : ''));
+      if (r.shared) noteParts.push('<span class="shared-note">' + esc(sharedNoteText(r)) + '</span>');
+      var noteHtml = noteParts.length ? noteParts.join('<br>') : '<span class="muted">—</span>';
+      var alipayBadge = r.shared
+        ? '<span class="badge badge-shared" title="' + esc(r.shared.name + '：' + sharedNoteText(r) + '（依据：' + r.shared.source + '）') + '">共用额度</span>'
+        : '';
       html += '<tr>' +
         companyCell(f, prevCo) +
         '<td class="mono">' + esc(f.code) + '</td>' +
-        '<td>' + nameCell(f) + '</td>' +
+        '<td>' + nameCell(f, alipayBadge) + '</td>' +
         '<td class="nowrap">' + statusCellHtml(alipayChannelStatus(r), false, false) + '</td>' +
         '<td class="nowrap">' + quotaCellHtml(a.quota, aQuotaTags(a)) + '</td>' +
         '<td class="note-cell">' + noteHtml + '</td>' +
@@ -792,6 +823,8 @@
     rows.forEach(function (r) {
       var f = r.fund;
       var qv = function (v) { return v == null ? '' : (v === Infinity ? '不限' : v); };
+      var noteCsv = r.inc.label || '';
+      if (r.shared) noteCsv = ((noteCsv && noteCsv !== '—') ? noteCsv + '；' : '') + sharedNoteText(r);
       lines.push([
         f.company, f.code, f.name,
         f.kind === 'link' ? 'ETF联接' : '指数', f.share,
@@ -801,7 +834,7 @@
         directChannelStatus(r),
         r.directEligible ? qv(r.direct.quota) : '',
         qv(r.inc.value),
-        r.inc.label || ''
+        noteCsv
       ].map(q).join(','));
     });
     var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
@@ -875,7 +908,7 @@
     activateTab: activateTab, isLowQuota: isLowQuota, fmtTotal: fmtTotal, fmtTabTotal: fmtTabTotal,
     isNormalAlipay: isNormalAlipay, isNormalDirect: isNormalDirect, updateNormalBtn: updateNormalBtn,
     alipayChannelStatus: alipayChannelStatus, directChannelStatus: directChannelStatus, statusFromQuota: statusFromQuota,
-    fmtAmount: fmtAmount, feeBadge: feeBadge,
+    fmtAmount: fmtAmount, feeBadge: feeBadge, sumAlipayQuotas: sumAlipayQuotas, sharedNoteText: sharedNoteText,
     refreshAll: refreshAll
   };
 })();

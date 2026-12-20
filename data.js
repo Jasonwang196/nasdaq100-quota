@@ -14,6 +14,19 @@ window.NQDATA = {
   snapshotDate: '2026-12-20',
   snapshotSource: 'fund123.cn（蚂蚁基金销售官网）实测 + 天天基金 Fund_JJJZ_Data.aspx',
 
+  /* sharedQuotaGroups: 多份额「共用额度」组——同一只基金多个份额合并计算每日额度（单日单个基金账户合计限额）。
+   * 列表中各份额仍显示各自额度，但汇总只计一次（不按份额重复相加）。
+   * 依据：华泰柏瑞 2026-09-22 公告「单日单个基金账户单笔或累计超过 5 元…（A、C、I 份额合并计算）」。 */
+  sharedQuotaGroups: [
+    {
+      id: 'huatai-nasdaq100-link',
+      name: '华泰柏瑞纳斯达克100ETF发起式联接（QDII）',
+      codes: ['019524', '019525', '022664'],
+      label: 'A/C/I 共用额度（合并计算）',
+      source: '2026-09-22 调整大额申购公告',
+    },
+  ],
+
   /* funds: 人民币份额的纳斯达克100指数/ETF联接基金（场外）
    *   code    基金代码
    *   name    基金简称
@@ -67,7 +80,7 @@ window.NQDATA = {
     // ---------------- 指数基金（含LOF） ----------------
     { code: '539001', fee: '1.01%', feeDate: '2026-08-04', name: '建信纳斯达克100指数(QDII)A人民币', company: '建信基金', kind: 'index', share: 'A', alipay: true, alipayStatus: '正常申购', direct: true, note: '', directQuota: 50, directQuotaNote: '直销公告 50元/日（2026-08-19）' },
     { code: '012752', fee: '1.31%', feeDate: '2026-08-04', name: '建信纳斯达克100指数(QDII)C人民币', company: '建信基金', kind: 'index', share: 'C', alipay: true, alipayStatus: '正常申购', direct: true, note: '', directQuota: 50, directQuotaNote: '直销公告 50元/日（2026-08-19）' },
-    { code: '023422', fee: '1.31%', feeDate: '2026-08-04', name: '建信纳斯达克100指数(QDII)D人民币', company: '建信基金', kind: 'index', share: 'D', alipay: true, alipayStatus: '暂停销售', direct: false, note: 'D类份额 · 蚂蚁在售' },
+    { code: '023422', fee: '1.31%', feeDate: '2026-08-04', name: '建信纳斯达克100指数(QDII)D人民币', company: '建信基金', kind: 'index', share: 'D', alipay: true, alipayStatus: '暂停销售', direct: true, note: 'D类份额 · 蚂蚁在售；直销可购（2026-08-19 公告：直销 10元/日，区别于 A/C 的 50元/日）' },
     { code: '031065', fee: '0.89%', feeDate: '2026-12-02', name: '建信纳斯达克100指数(QDII)T人民币', company: '建信基金', kind: 'index', share: 'T', alipay: false, alipayStatus: '不可售', direct: false, note: 'T类份额 · 代销限10元；直销仅限固有资金' },
     { code: '016452', fee: '0.65%', feeDate: '2026-10-21', name: '南方纳斯达克100指数发起(QDII)A', company: '南方基金', kind: 'index', share: 'A', alipay: true, alipayStatus: '正常申购', direct: true, note: '' },
     { code: '016453', fee: '0.75%', feeDate: '2026-10-21', name: '南方纳斯达克100指数发起(QDII)C', company: '南方基金', kind: 'index', share: 'C', alipay: true, alipayStatus: '正常申购', direct: true, note: '' },
