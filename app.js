@@ -279,7 +279,8 @@
       var a = resolveAlipay(f, row);
       var d = resolveDirect(f, row);
       // 需求：基金公司直销仅保留指数基金，全部 ETF联接基金除外
-      var directEligible = d.on && f.kind === 'index';
+      // T 类投顾份额：单列展示、不参与汇总（即使手动设为在售也不进入直销汇总）
+      var directEligible = d.on && f.kind === 'index' && f.share !== 'T';
       var inc = directEligible ? included(a, d) : { value: null, label: '—', cls: '' };
       // 备注：手动编辑的备注优先，其次基金内置备注（用于渠道专属份额表备注列）
       var ov = state.overrides[f.code] || {};
@@ -439,8 +440,9 @@
   }
 
   function renderSummary(rows) {
-    var alipayRows = rows.filter(function (r) { return r.alipay.on; });
-    var directRows = rows.filter(function (r) { return r.directEligible; });
+    // T 类投顾份额不计入任何汇总（无论是否被手动设为在售）
+    var alipayRows = rows.filter(function (r) { return r.alipay.on && r.fund.share !== 'T'; });
+    var directRows = rows.filter(function (r) { return r.directEligible && r.fund.share !== 'T'; });
     var at = sumAlipayQuotas(alipayRows);
     // 支付宝代销按钮：分别统计 指数 / ETF联接（共用额度组只计一次）
     var atIndex = sumAlipayQuotas(alipayRows.filter(function (r) { return r.fund.kind === 'index'; }));
