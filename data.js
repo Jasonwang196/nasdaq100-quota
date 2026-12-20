@@ -79,8 +79,8 @@ window.NQDATA = {
     { code: '161130', fee: '0.61%', feeDate: '2026-10-30', name: '易方达纳斯达克100ETF联接(QDII-LOF)A(人民币)', company: '易方达基金', kind: 'link', share: 'A', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' },
 
     // ---------------- 指数基金（含LOF） ----------------
-    { code: '539001', fee: '1.01%', feeDate: '2026-08-04', name: '建信纳斯达克100指数(QDII)A人民币', company: '建信基金', kind: 'index', share: 'A', alipay: true, alipayStatus: '正常申购', direct: true, note: '', directQuota: 50, directQuotaNote: '直销公告 50元/日（2026-08-19）' },
-    { code: '012752', fee: '1.31%', feeDate: '2026-08-04', name: '建信纳斯达克100指数(QDII)C人民币', company: '建信基金', kind: 'index', share: 'C', alipay: true, alipayStatus: '正常申购', direct: true, note: '', directQuota: 50, directQuotaNote: '直销公告 50元/日（2026-08-19）' },
+    { code: '539001', fee: '1.01%', feeDate: '2026-08-04', name: '建信纳斯达克100指数(QDII)A人民币', company: '建信基金', kind: 'index', share: 'A', alipay: true, alipayStatus: '正常申购', direct: true, note: '', directQuota: 50, directQuotaNote: '直销公告 50元/日（2026-08-19；与代销10元独立、可同时购买）', coexist: true },
+    { code: '012752', fee: '1.31%', feeDate: '2026-08-04', name: '建信纳斯达克100指数(QDII)C人民币', company: '建信基金', kind: 'index', share: 'C', alipay: true, alipayStatus: '正常申购', direct: true, note: '', directQuota: 50, directQuotaNote: '直销公告 50元/日（2026-08-19；与代销10元独立、可同时购买）', coexist: true },
     { code: '023422', fee: '1.31%', feeDate: '2026-08-04', name: '建信纳斯达克100指数(QDII)D人民币', company: '建信基金', kind: 'index', share: 'D', alipay: true, alipayStatus: '暂停销售', direct: true, note: 'D类份额 · 蚂蚁在售；直销可购（2026-08-19 公告：直销 10元/日，区别于 A/C 的 50元/日）' },
     { code: '031065', fee: '0.89%', feeDate: '2026-12-02', name: '建信纳斯达克100指数(QDII)T人民币', company: '建信基金', kind: 'index', share: 'T', alipay: false, alipayStatus: '不可售', direct: false, note: 'T类投顾份额 · 代销限10元、直销限50元（12-11 公告；直销柜台仅限固有资金）' },
     { code: '016452', fee: '0.65%', feeDate: '2026-10-21', name: '南方纳斯达克100指数发起(QDII)A', company: '南方基金', kind: 'index', share: 'A', alipay: true, alipayStatus: '正常申购', direct: true, note: '' },

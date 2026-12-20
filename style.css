@@ -1,4 +1,4 @@
-﻿/* 纳斯达克100基金每日额度查询 · 浅色主题 */
+/* 纳斯达克100基金每日额度查询 · 浅色主题 */
 :root {
   --bg: #f3f5f9;
   --panel: #ffffff;
@@ -14,6 +14,7 @@
   --red-soft: #fef2f2;
   --warn: #b45309;
   --excess: #db2777;
+  --coexist: #0f766e;
 }
 
 * { box-sizing: border-box; }
@@ -157,6 +158,7 @@ tbody tr.row-included td { border-bottom-color: #c9ecd7; }
 tbody tr.row-included td.co-name { box-shadow: inset 3px 0 0 var(--green); }
 tbody tr.row-included .quota { font-size: 16.5px; font-weight: 800; }
 tbody tr.row-included .badge-excess { box-shadow: 0 0 0 1px #f9a8d4 inset; }
+tbody tr.row-included .badge-coexist { box-shadow: 0 0 0 1px #99f6e4 inset; }
 td.empty { color: var(--muted); text-align: center; padding: 24px; }
 .mono { font-family: Consolas, "SF Mono", monospace; }
 .nowrap { white-space: nowrap; }
@@ -172,6 +174,7 @@ td.co-name { font-weight: 600; color: #0f172a; white-space: nowrap; }
 .badge-index { background: #dcfce7; color: #15803d; }
 .badge-share { background: #e2e8f0; color: #475569; }
 .badge-excess { background: #fce7f3; color: #be185d; }
+.badge-coexist { background: #ccfbf1; color: #0f766e; }
 .badge-fee { background: #eef2ff; color: #4338ca; }
 .badge-fee-na { background: #f1f5f9; color: #94a3b8; }
 .badge-shared { background: #fef3c7; color: #92400e; }
@@ -186,6 +189,7 @@ td.co-name { font-weight: 600; color: #0f172a; white-space: nowrap; }
 .quota { color: var(--green); font-size: 15px; }
 .quota-red { color: var(--red); }
 .quota-excess { color: var(--excess); }
+.quota-coexist { color: var(--coexist); }
 .per { color: var(--muted); font-size: 12px; }
 .warn { color: var(--warn); }
 .muted { color: var(--muted); }

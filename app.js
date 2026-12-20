@@ -251,14 +251,25 @@
     return { on: true, quota: q.value, label: q.label, manual: false, corrected: false };
   }
 
-  // 直销计入额度：与支付宝重叠的只计直销超出部分；无支付宝代销的按全额计入。
-  // 口径（2026-12-20）：直销页取消「无代销」逻辑——凡计入额度 > 0 的项目，统一标「超代销」+ 同一颜色 + 同一说明格式。
+  // 直销计入额度：
+  //  · 代直共存（fund.coexist，如建信A/C）：公告给直销渠道单列额度，与支付宝代销额度独立、可同时购买 → 计入全部直销额度；
+  //  · 超代销：与支付宝共用同一限额（含支付宝暂停=0）→ 只计直销超出代销的部分；无支付宝代销的按全额计入。
+  // 口径（2026-12-20 晚修订）：建信A/C 直销 50 元与支付宝代销 10 元可同时购买 → 计入 50 元/日，标「代直共存」；其它仍按「超代销」。
   function excessLabel(v) {
     return v === Infinity ? '超代销 不限' : '超代销 ' + fmtYuan(v) + '/日';
   }
-  function included(a, d) {
+  function coexistLabel(v) {
+    return v === Infinity ? '代直共存 不限' : '代直共存 ' + fmtYuan(v) + '/日';
+  }
+  function included(a, d, fund) {
     if (!d.on) return { value: null, label: '—', cls: '' };
     if (d.quota == null) return { value: null, label: '待核实', cls: 'warn' };
+    // 代直共存：代销与直销额度独立、可同时购买 → 计入全部直销额度（不能只算差额）
+    if (fund && fund.coexist && a.on) {
+      if (d.quota === Infinity) return { value: Infinity, label: coexistLabel(Infinity), cls: 'coexist' };
+      if (d.quota > 0) return { value: d.quota, label: coexistLabel(d.quota), cls: 'coexist' };
+      if (d.quota === 0) return { value: 0, label: '直销额度为 0 · 不计入', cls: 'muted' };
+    }
     if (a.on && a.quota === Infinity) return { value: 0, label: '与支付宝重叠 · 不计入', cls: 'muted' };
     var diff;
     if (!a.on) diff = d.quota;                        // 无支付宝代销 → 全额计入（同样标「超代销」）
@@ -281,7 +292,7 @@
       // 需求：基金公司直销仅保留指数基金，全部 ETF联接基金除外
       // T 类投顾份额：单列展示、不参与汇总（即使手动设为在售也不进入直销汇总）
       var directEligible = d.on && f.kind === 'index' && f.share !== 'T';
-      var inc = directEligible ? included(a, d) : { value: null, label: '—', cls: '' };
+      var inc = directEligible ? included(a, d, f) : { value: null, label: '—', cls: '' };
       // 备注：手动编辑的备注优先，其次基金内置备注（用于渠道专属份额表备注列）
       var ov = state.overrides[f.code] || {};
       var note = (ov.note != null && ov.note !== '') ? ov.note : (f.note || '');
@@ -559,10 +570,10 @@
       if (r.inc.value == null) incHtml = '<span class="muted">—</span>';
       else if (r.inc.value === 0) incHtml = '<span class="muted">0</span>';
       else if (r.inc.value === Infinity) {
-        incHtml = '<b class="' + (r.inc.cls === 'excess' ? 'quota quota-excess' : 'quota') + '">不限</b>';
+        incHtml = '<b class="' + (r.inc.cls === 'excess' ? 'quota quota-excess' : (r.inc.cls === 'coexist' ? 'quota quota-coexist' : 'quota')) + '">不限</b>';
       }
       else {
-        var cls = (r.inc.cls === 'excess') ? 'quota quota-excess' : (isLowQuota(r.inc.value) ? 'quota quota-red' : 'quota');
+        var cls = (r.inc.cls === 'excess') ? 'quota quota-excess' : (r.inc.cls === 'coexist' ? 'quota quota-coexist' : (isLowQuota(r.inc.value) ? 'quota quota-red' : 'quota'));
         incHtml = '<b class="' + cls + '">' + fmtYuan(r.inc.value) + '</b><span class="per">/日</span>' +
           (r.inc.value !== Infinity && r.inc.value > 0 && r.inc.value < NO_ADVICE_BELOW ? ' <span class="badge badge-warn-quota">不建议申购 · 不计入</span>' : '');
       }
@@ -571,9 +582,12 @@
       if (d.corrected) dTags.push({ text: '修正', cls: 'tag-corrected' });
       // 计入额度 > 0 的行高亮（更鲜明）；不计入（=0 或待核实）的行更透明
       var rowCls = (r.inc.value != null && r.inc.value > 0) ? 'row-included' : 'row-zero';
-      // 名称区徽标：直销页取消「无代销」——凡有计入额度（>0）统一追加「超代销」徽标，颜色统一
+      // 名称区徽标：计入额度 > 0 时标注类型——「代直共存」（代销/直销额度独立可同时用）或「超代销」（只计超出部分）
       var nameBadges = '';
-      if (r.inc.value != null && r.inc.value > 0) nameBadges += '<span class="badge badge-excess">超代销</span>';
+      if (r.inc.value != null && r.inc.value > 0) {
+        if (r.inc.cls === 'coexist') nameBadges += '<span class="badge badge-coexist" title="代销与直销额度独立、可同时购买：计入全部直销额度">代直共存</span>';
+        else nameBadges += '<span class="badge badge-excess" title="与支付宝代销额度重叠（共用限额）：只计直销超出代销的部分">超代销</span>';
+      }
       html += '<tr class="' + rowCls + '">' +
         companyCell(f, prevCo) +
         '<td class="mono">' + esc(f.code) + '</td>' +
