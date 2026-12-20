@@ -188,7 +188,8 @@ async function fetchNoticeText(id) {
     if (c == null) break;
     if (all.includes(c)) break;                 // 后续页重复上一页 → 结束
     all += c;
-    if (all.includes('综合费率')) break;
+    // 必须翻到“综合费率…数字%”完整出现才停（有时字样在第1页末尾、数值在第2页，如 539001）
+    if (/综合\s*费率[^%]{0,80}\d+(?:\.\d+)?\s*%/.test(cleanHtml(all))) break;
     await sleep(200);
   }
   return cleanHtml(all);
