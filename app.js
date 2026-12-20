@@ -649,7 +649,7 @@
     var errBox = $('err-box');
     var errs = [];
     if (state.t8Error) errs.push('限额/申购状态：' + state.t8Error);
-    if (state.antError) errs.push('蚂蚁代销状态：' + state.antError + '（使用内置快照）');
+    if (state.antError) errs.push('蚂蚁代销状态：' + state.antError + '（使用内置快照/上次缓存）');
     if (errs.length) {
       errBox.innerHTML = errs.map(function (e) { return '<div>' + esc(e) + '</div>'; }).join('');
       errBox.style.display = 'block';
@@ -797,10 +797,14 @@
         }
       });
       saveJSON(LS_ANT_CACHE, state.antCache);
-      state.ant = results;
-      state.antFetchedAt = Date.now();
-      if (!got) state.antError = '无法连接代理获取蚂蚁状态（fund123 仅限境内访问，公共代理常不可用）';
-      else state.antError = null;
+      if (got) {
+        state.ant = results;
+        state.antFetchedAt = Date.now();
+        state.antError = null;
+      } else {
+        // 全部失败：不更新时间戳、不覆盖上次成功数据（否则会误显示“刚更新”）；沿用快照或上次缓存
+        state.antError = '无法连接代理获取蚂蚁状态（fund123 仅限境内访问，公共代理常不可用）';
+      }
       state.antLoading = false;
       renderAll();
     }).catch(function (e) {
