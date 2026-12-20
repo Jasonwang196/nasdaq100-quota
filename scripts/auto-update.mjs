@@ -222,10 +222,10 @@ async function getAnnouncements(code) {
   if (jjggCache.has(code)) return jjggCache.get(code);
   let list = [];
   try {
-    const j = await getJson(`https://api.fund.eastmoney.com/f10/JJGG?fundcode=${code}&pageIndex=1&pageSize=100&type=0`, { tries: 3, timeout: 20000 });
+    const j = await getJson(`https://api.fund.eastmoney.com/f10/JJGG?fundcode=${code}&pageIndex=1&pageSize=100&type=0`, { tries: 5, timeout: 20000 });
     list = j.Data || [];
   } catch (e) { log('  [公告列表失败]', code, String(e).slice(0, 100)); }
-  jjggCache.set(code, list);
+  if (list.length) jjggCache.set(code, list);   // 失败不缓存，便于重试
   return list;
 }
 
@@ -235,40 +235,46 @@ async function updateFees() {
   for (const f of FUNDS) {
     const idx = fundLineIndex(f.code);
     if (idx < 0) continue;
-    try {
-      const list = await getAnnouncements(f.code);
-      const cand = pickSummary(list, f);
-      if (!cand) { failed++; log('  无概要候选:', f.code); continue; }
-      let text = await fetchNoticeText(cand.ID);
-      if (!/综合费率/.test(text)) {
-        const pdfText = await fetchNoticeTextFromPdf(cand.ID);
-        if (/综合费率/.test(pdfText)) { text = pdfText; log('  （正文接口受限，改用 PDF 文本）', f.code); }
+    let done = false, lastErr = '';
+    for (let attempt = 1; attempt <= 3 && !done; attempt++) {
+      try {
+        const list = await getAnnouncements(f.code);
+        if (!list.length) { lastErr = '公告列表获取失败'; if (attempt < 3) await sleep(1500); continue; }
+        const cand = pickSummary(list, f);
+        if (!cand) { lastErr = '无概要候选'; if (attempt < 3) await sleep(1200); continue; }
+        let text = await fetchNoticeText(cand.ID);
+        if (!/综合费率/.test(text)) {
+          const pdfText = await fetchNoticeTextFromPdf(cand.ID);
+          if (/综合费率/.test(pdfText)) { text = pdfText; log('  （正文接口受限，改用 PDF 文本）', f.code); }
+        }
+        const val = extractFee(text, f.share);
+        const rate = val ? Number(val).toFixed(2) + '%' : null;
+        checked++;
+        if (!rate) {
+          // 未披露（如华安T/博时T/华泰柏瑞T）或提取失败：保持原值，不覆盖已有正确值
+          if (f.fee != null) log('  [未提取到费率，保留原值]', f.code, f.fee, '|', cand.TITLE.slice(0, 60));
+          else noFee++;
+          done = true; break;
+        }
+        if (f.fee !== rate || f.feeDate !== cand.PUBLISHDATEDesc) {
+          let line = lines[idx];
+          line = setProp(line, 'fee', "'" + rate + "'");
+          line = setProp(line, 'feeDate', "'" + cand.PUBLISHDATEDesc + "'");
+          line = removeProps(line, ['feeNote']);
+          lines[idx] = line;
+          const oldDesc = f.fee == null ? 'null' : f.fee + '（' + (f.feeDate || '') + '）';
+          changes.push('fee ' + f.code + ': ' + oldDesc + ' → ' + rate + '（' + cand.PUBLISHDATEDesc + '）');
+          autoApplied.push('综合费率 ' + f.code + ' ' + f.name + '：' + (oldDesc === 'null' ? '未披露' : oldDesc) + ' → ' + rate + '（' + cand.PUBLISHDATEDesc + ' 概要）');
+          updated++;
+        } else unchanged++;
+        done = true;
+      } catch (e) {
+        lastErr = String(e).slice(0, 120);
+        if (attempt < 3) await sleep(1500);
       }
-      const val = extractFee(text, f.share);
-      const rate = val ? Number(val).toFixed(2) + '%' : null;
-      checked++;
-      if (!rate) {
-        // 未披露（如华安T/博时T/华泰柏瑞T）或提取失败：保持原值，不覆盖已有正确值
-        if (f.fee != null) log('  [未提取到费率，保留原值]', f.code, f.fee, '|', cand.TITLE.slice(0, 60));
-        else noFee++;
-        await sleep(250);
-        continue;
-      }
-      if (f.fee !== rate || f.feeDate !== cand.PUBLISHDATEDesc) {
-        let line = lines[idx];
-        line = setProp(line, 'fee', "'" + rate + "'");
-        line = setProp(line, 'feeDate', "'" + cand.PUBLISHDATEDesc + "'");
-        line = removeProps(line, ['feeNote']);
-        lines[idx] = line;
-        const oldDesc = f.fee == null ? 'null' : f.fee + '（' + (f.feeDate || '') + '）';
-        changes.push('fee ' + f.code + ': ' + oldDesc + ' → ' + rate + '（' + cand.PUBLISHDATEDesc + '）');
-        autoApplied.push('综合费率 ' + f.code + ' ' + f.name + '：' + (oldDesc === 'null' ? '未披露' : oldDesc) + ' → ' + rate + '（' + cand.PUBLISHDATEDesc + ' 概要）');
-        updated++;
-      } else unchanged++;
-      await sleep(300);
-    } catch (e) {
-      failed++; log('  [费率检查失败]', f.code, String(e).slice(0, 120));
     }
+    if (!done) { failed++; log('  [费率检查失败]', f.code, lastErr); }
+    await sleep(250);
   }
   log('  检查 ' + checked + ' 只，更新 ' + updated + ' 只，一致 ' + unchanged + ' 只，未披露 ' + noFee + ' 只，失败 ' + failed + ' 只');
 }
