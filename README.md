@@ -102,7 +102,7 @@
 
 ---
 
-- **缓存/版本**：`index.html` 对 `style.css`/`data.js`/`app.js` 引用带 `?v=` 版本号（当前 `20261220-6`）；改版时同步更新版本号，避免浏览器沿用旧脚本。GitHub Pages CDN 缓存一般 ≤10 分钟。
+- **缓存/版本**：`index.html` 对 `style.css`/`data.js`/`app.js` 引用带 `?v=` 版本号（当前 `20261220-7`）；改版时同步更新版本号，避免浏览器沿用旧脚本。GitHub Pages CDN 缓存一般 ≤10 分钟。
 
 ## 自动更新（GitHub Actions）
 
