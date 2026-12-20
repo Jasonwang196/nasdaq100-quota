@@ -251,17 +251,24 @@
     return { on: true, quota: q.value, label: q.label, manual: false, corrected: false };
   }
 
-  // 直销计入额度：除外支付宝代销项目，保留直销超代销额度的部分
+  // 直销计入额度：与支付宝重叠的只计直销超出部分；无支付宝代销的按全额计入。
+  // 口径（2026-12-20）：直销页取消「无代销」逻辑——凡计入额度 > 0 的项目，统一标「超代销」+ 同一颜色 + 同一说明格式。
+  function excessLabel(v) {
+    return v === Infinity ? '超代销 不限' : '超代销 ' + fmtYuan(v) + '/日';
+  }
   function included(a, d) {
     if (!d.on) return { value: null, label: '—', cls: '' };
     if (d.quota == null) return { value: null, label: '待核实', cls: 'warn' };
-    if (!a.on) return { value: d.quota, label: '无代销 · 全额计入', cls: 'ok' };
-    if (a.quota == null) return { value: d.quota, label: '支付宝待核实 · 按全额计入', cls: 'warn' };
-    if (a.quota === Infinity) return { value: 0, label: '与支付宝重叠 · 不计入', cls: 'muted' };
-    if (d.quota === Infinity) return { value: Infinity, label: '超出部分不限', cls: 'excess' };
-    var diff = d.quota - a.quota;
-    if (diff <= 0) return { value: 0, label: '与支付宝重叠 · 不计入', cls: 'muted' };
-    return { value: diff, label: '超代销 ' + fmtYuan(diff) + '/日', cls: 'excess' };
+    if (a.on && a.quota === Infinity) return { value: 0, label: '与支付宝重叠 · 不计入', cls: 'muted' };
+    var diff;
+    if (!a.on) diff = d.quota;                        // 无支付宝代销 → 全额计入（同样标「超代销」）
+    else if (a.quota == null) diff = d.quota;         // 支付宝额度待核实 → 按全额计入
+    else diff = (d.quota === Infinity ? Infinity : d.quota - a.quota);
+    if (diff === Infinity) return { value: Infinity, label: excessLabel(Infinity), cls: 'excess' };
+    if (diff <= 0) {
+      return { value: 0, label: (a.on ? '与支付宝重叠 · 不计入' : '额度为 0 · 不计入'), cls: 'muted' };
+    }
+    return { value: diff, label: excessLabel(diff), cls: 'excess' };
   }
 
   function buildRows() {
@@ -350,7 +357,7 @@
     var b = f.kind === 'link' ? '<span class="badge badge-link">ETF联接</span>' : '<span class="badge badge-index">指数</span>';
     return b + '<span class="badge badge-share">' + esc(f.share) + '类</span>';
   }
-  /* 运作综合费率（年化）：取自各基金最新《基金产品资料概要》披露值，排在类别徽标之后、超代销/无代销之前 */
+  /* 运作综合费率（年化）：取自各基金最新《基金产品资料概要》披露值，排在类别徽标之后、超代销之前 */
   function feeBadge(f) {
     if (f.fee != null && f.fee !== '') {
       return '<span class="badge badge-fee" title="基金运作综合费率（年化）· 来源：' + esc(f.feeDate || '') + ' 基金产品资料概要">综合费率 ' + esc(f.fee) + '</span>';
@@ -562,10 +569,9 @@
       if (d.corrected) dTags.push({ text: '修正', cls: 'tag-corrected' });
       // 计入额度 > 0 的行高亮（更鲜明）；不计入（=0 或待核实）的行更透明
       var rowCls = (r.inc.value != null && r.inc.value > 0) ? 'row-included' : 'row-zero';
-      // 名称区徽标：超代销 / 无代销（仅直销、无支付宝代销），追加在类别徽标（如"I类"）之后，颜色一致
+      // 名称区徽标：直销页取消「无代销」——凡有计入额度（>0）统一追加「超代销」徽标，颜色统一
       var nameBadges = '';
-      if (r.inc.cls === 'excess') nameBadges += '<span class="badge badge-excess">超代销</span>';
-      if (!r.alipay.on) nameBadges += '<span class="badge badge-excess">无代销</span>';
+      if (r.inc.value != null && r.inc.value > 0) nameBadges += '<span class="badge badge-excess">超代销</span>';
       html += '<tr class="' + rowCls + '">' +
         companyCell(f, prevCo) +
         '<td class="mono">' + esc(f.code) + '</td>' +
