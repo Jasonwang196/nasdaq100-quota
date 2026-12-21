@@ -11,7 +11,7 @@
  * ============================================================================= */
 
 window.NQDATA = {
-  snapshotDate: '2026-12-21',
+  snapshotDate: '2026-12-22',
   snapshotSource: 'fund123.cn（蚂蚁基金销售官网）实测 + 天天基金 Fund_JJJZ_Data.aspx',
 
   /* sharedQuotaGroups: 多份额「共用额度」组——同一只基金多个份额合并计算每日额度（单日单个基金账户合计限额）。
