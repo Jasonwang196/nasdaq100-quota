@@ -11,7 +11,7 @@
  * ============================================================================= */
 
 window.NQDATA = {
-  snapshotDate: '2026-12-23',
+  snapshotDate: '2026-12-24',
   snapshotSource: 'fund123.cn（蚂蚁基金销售官网）实测 + 天天基金 Fund_JJJZ_Data.aspx',
 
   /* sharedQuotaGroups: 多份额「共用额度」组——同一只基金多个份额合并计算每日额度（单日单个基金账户合计限额）。
@@ -67,7 +67,7 @@ window.NQDATA = {
     { code: '030574', fee: '0.66%', feeDate: '2026-11-30', name: '汇添富纳斯达克100ETF发起式联接(QDII)人民币T', company: '汇添富基金', kind: 'link', share: 'T', alipay: false, alipayStatus: '不可售', direct: false, note: 'T类投顾份额 · 12-01 起暂停申购（公告）' },
     { code: '019547', fee: '0.66%', feeDate: '2026-11-27', name: '招商纳斯达克100ETF发起式联接(QDII)A', company: '招商基金', kind: 'link', share: 'A', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' },
     { code: '019548', fee: '1.06%', feeDate: '2026-11-27', name: '招商纳斯达克100ETF发起式联接(QDII)C', company: '招商基金', kind: 'link', share: 'C', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' },
-    { code: '031611', fee: '0.66%', feeDate: '2026-11-30', name: '招商纳斯达克100ETF发起式联接(QDII)T', company: '招商基金', kind: 'link', share: 'T', alipay: false, alipayStatus: '不可售', direct: false, note: 'T类投顾份额 · 当前暂停申购（t8）' },
+    { code: '031611', fee: '0.66%', feeDate: '2026-11-30', name: '招商纳斯达克100ETF发起式联接(QDII)T', company: '招商基金', kind: 'link', share: 'T', alipay: true, alipayStatus: '暂停销售', direct: false, note: 'T类投顾份额 · 当前暂停申购（t8）' },
     { code: '016532', fee: '0.61%', feeDate: '2026-06-10', name: '嘉实纳斯达克100ETF发起联接(QDII)A人民币', company: '嘉实基金', kind: 'link', share: 'A', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' },
     { code: '016533', fee: '0.86%', feeDate: '2026-06-10', name: '嘉实纳斯达克100ETF发起联接(QDII)C人民币', company: '嘉实基金', kind: 'link', share: 'C', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' },
     { code: '021838', fee: '0.71%', feeDate: '2026-06-10', name: '嘉实纳斯达克100ETF发起联接(QDII)I人民币', company: '嘉实基金', kind: 'link', share: 'I', alipay: false, alipayStatus: '不可售', direct: true, note: 'I类份额 · ETF联接（直销除外）' },
