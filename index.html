@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>纳斯达克100基金每日额度查询</title>
-  <link rel="stylesheet" href="style.css?v=20261220-9">
+  <link rel="stylesheet" href="style.css?v=20261226-1">
 </head>
 <body>
 <div class="wrap">
@@ -221,7 +221,7 @@
         </ul>
         <b>全部修正数据（页面中带 <span class="tag-corrected">修正</span> 标签，已逐项对照公告核对）：</b>
         <ul>
-          <li><b>天弘D 022525</b>：代销额度 <b>100元/日</b>（接口限额字段为0/缺失；2026-09-18 公告：D类仍按 9/1 公告单日累计限 100 元）。</li>
+          <li><b>天弘D 022525</b>：代销额度 <b>100元/日</b>（接口限额字段为0/缺失；2026-09-18 公告：D类仍按 9/1 公告单日累计限 100 元）。<b>注意：该额度来自公告修正、非实时接口</b>——t8 限大额时不给金额，fund123 只给销售状态；若公告变动，自动更新会开 issue 提醒（需人工确认后改 data.js）。</li>
           <li><b>摩根A 019172</b>：代销额度 <b>1元/日</b>（代销状态：正常申购）；直销额度 <b>0</b>（直销状态：暂停申购）。依据 2026-12-18 公告：代销机构限额 1 元、直销机构暂停申购，接口误返回暂停申购。</li>
           <li><b>建信A 539001 / 建信C 012752</b>：直销额度 <b>50元/日</b>（2026-08-19 公告，8/20 起；代销渠道为 10 元/日，直销 A/C 各 50 元）。</li>
           <li><b>建信D 023422</b>：D 类亦在基金公司直销在售（2025-02-12 增设D类公告：销售机构含直销柜台与网上交易平台）；按 2026-08-19 公告直销限额 <b>10 元/日</b>（A/C 类 50 元/日）→ 直接采用 t8 返回的 10 元，不作为「修正」项。</li>
@@ -314,7 +314,7 @@
   </div>
 </div>
 
-<script src="data.js?v=20261220-9"></script>
-<script src="app.js?v=20261220-9"></script>
+<script src="data.js?v=20261226-1"></script>
+<script src="app.js?v=20261226-1"></script>
 </body>
 </html>
