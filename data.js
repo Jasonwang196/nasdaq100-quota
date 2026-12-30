@@ -11,7 +11,7 @@
  * ============================================================================= */
 
 window.NQDATA = {
-  snapshotDate: '2026-12-30',
+  snapshotDate: '2026-12-31',
   snapshotSource: 'fund123.cn（蚂蚁基金销售官网）实测 + 天天基金 Fund_JJJZ_Data.aspx',
 
   /* sharedQuotaGroups: 多份额「共用额度」组——同一只基金多个份额合并计算每日额度（单日单个基金账户合计限额）。
@@ -71,12 +71,12 @@ window.NQDATA = {
  { code: '016532', fee: '0.61%', feeDate: '2026-12-26', name: '嘉实纳斯达克100ETF发起联接(QDII)A人民币', company: '嘉实基金', kind: 'link', share: 'A', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' },
  { code: '016533', fee: '0.81%', feeDate: '2026-12-26', name: '嘉实纳斯达克100ETF发起联接(QDII)C人民币', company: '嘉实基金', kind: 'link', share: 'C', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' },
  { code: '021838', fee: '0.71%', feeDate: '2026-12-26', name: '嘉实纳斯达克100ETF发起联接(QDII)I人民币', company: '嘉实基金', kind: 'link', share: 'I', alipay: false, alipayStatus: '不可售', direct: true, note: 'I类份额 · ETF联接（直销除外）' },
-    { code: '019524', fee: '0.66%', feeDate: '2026-11-27', name: '华泰柏瑞纳斯达克100ETF发起式联接(QDII)A', company: '华泰柏瑞基金', kind: 'link', share: 'A', alipay: true, alipayStatus: '正常申购', direct: true, note: '' },
-    { code: '019525', fee: '0.91%', feeDate: '2026-11-27', name: '华泰柏瑞纳斯达克100ETF发起式联接(QDII)C', company: '华泰柏瑞基金', kind: 'link', share: 'C', alipay: true, alipayStatus: '正常申购', direct: true, note: '' },
+ { code: '019524', fee: '0.66%', feeDate: '2026-12-31', name: '华泰柏瑞纳斯达克100ETF发起式联接(QDII)A', company: '华泰柏瑞基金', kind: 'link', share: 'A', alipay: true, alipayStatus: '正常申购', direct: true, note: '' },
+ { code: '019525', fee: '0.86%', feeDate: '2026-12-31', name: '华泰柏瑞纳斯达克100ETF发起式联接(QDII)C', company: '华泰柏瑞基金', kind: 'link', share: 'C', alipay: true, alipayStatus: '正常申购', direct: true, note: '' },
     { code: '022664', fee: '0.76%', feeDate: '2026-11-27', name: '华泰柏瑞纳斯达克100ETF发起式联接(QDII)I', company: '华泰柏瑞基金', kind: 'link', share: 'I', alipay: true, alipayStatus: '正常申购', direct: true, note: 'I类份额' },
     { code: '032048', fee: null, feeNote: '最新概要未披露综合费率', name: '华泰柏瑞纳斯达克100ETF发起式联接(QDII)T', company: '华泰柏瑞基金', kind: 'link', share: 'T', alipay: true, alipayStatus: '暂停销售', direct: false, note: 'T类投顾份额 · 直销暂不开通；代销 11 家；A/C/I/T 共用 5 元/日（12-04 公告）' },
     { code: '012870', fee: '0.91%', feeDate: '2026-10-30', name: '易方达纳斯达克100ETF联接(QDII-LOF)C(人民币)', company: '易方达基金', kind: 'link', share: 'C', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' },
-    { code: '161130', fee: '0.61%', feeDate: '2026-10-30', name: '易方达纳斯达克100ETF联接(QDII-LOF)A(人民币)', company: '易方达基金', kind: 'link', share: 'A', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' },
+ { code: '161130', fee: '0.61%', feeDate: '2026-12-31', name: '易方达纳斯达克100ETF联接(QDII-LOF)A(人民币)', company: '易方达基金', kind: 'link', share: 'A', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' },
 
     // ---------------- 指数基金（含LOF） ----------------
     { code: '539001', fee: '1.01%', feeDate: '2026-08-04', name: '建信纳斯达克100指数(QDII)A人民币', company: '建信基金', kind: 'index', share: 'A', alipay: true, alipayStatus: '正常申购', direct: true, note: '', directQuota: 50, directQuotaNote: '直销公告 50元/日（2026-08-19；与代销10元独立、可同时购买）', coexist: true },
