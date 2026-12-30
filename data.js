@@ -83,10 +83,10 @@ window.NQDATA = {
     { code: '012752', fee: '1.31%', feeDate: '2026-08-04', name: '建信纳斯达克100指数(QDII)C人民币', company: '建信基金', kind: 'index', share: 'C', alipay: true, alipayStatus: '正常申购', direct: true, note: '', directQuota: 50, directQuotaNote: '直销公告 50元/日（2026-08-19；与代销10元独立、可同时购买）', coexist: true },
     { code: '023422', fee: '1.31%', feeDate: '2026-08-04', name: '建信纳斯达克100指数(QDII)D人民币', company: '建信基金', kind: 'index', share: 'D', alipay: true, alipayStatus: '暂停销售', direct: true, note: 'D类份额 · 蚂蚁在售；直销可购（2026-08-19 公告：直销 10元/日，区别于 A/C 的 50元/日）' },
     { code: '031065', fee: '0.89%', feeDate: '2026-12-02', name: '建信纳斯达克100指数(QDII)T人民币', company: '建信基金', kind: 'index', share: 'T', alipay: true, alipayStatus: '暂停销售', direct: false, note: 'T类投顾份额 · 代销限10元、直销限50元（12-11 公告；直销柜台仅限固有资金）' },
-    { code: '016452', fee: '0.65%', feeDate: '2026-10-21', name: '南方纳斯达克100指数发起(QDII)A', company: '南方基金', kind: 'index', share: 'A', alipay: true, alipayStatus: '正常申购', direct: true, note: '' },
-    { code: '016453', fee: '0.75%', feeDate: '2026-10-21', name: '南方纳斯达克100指数发起(QDII)C', company: '南方基金', kind: 'index', share: 'C', alipay: true, alipayStatus: '正常申购', direct: true, note: '' },
-    { code: '021000', fee: '0.75%', feeDate: '2026-10-21', name: '南方纳斯达克100指数发起(QDII)I', company: '南方基金', kind: 'index', share: 'I', alipay: false, alipayStatus: '不可售', direct: true, note: 'I类份额', directQuota: 200, directQuotaNote: 'I类限额 200元/日（2026-07-20）' },
-    { code: '032025', fee: '0.55%', feeDate: '2026-11-30', name: '南方纳斯达克100指数发起(QDII)T', company: '南方基金', kind: 'index', share: 'T', alipay: false, alipayStatus: '不可售', direct: false, note: 'T类投顾份额 · 12-07 开放（直销+代销，公告未提限额）；t8 限额待核实' },
+ { code: '016452', fee: '0.65%', feeDate: '2026-12-30', name: '南方纳斯达克100指数发起(QDII)A', company: '南方基金', kind: 'index', share: 'A', alipay: true, alipayStatus: '正常申购', direct: true, note: '' },
+ { code: '016453', fee: '0.75%', feeDate: '2026-12-30', name: '南方纳斯达克100指数发起(QDII)C', company: '南方基金', kind: 'index', share: 'C', alipay: true, alipayStatus: '正常申购', direct: true, note: '' },
+ { code: '021000', fee: '0.75%', feeDate: '2026-12-30', name: '南方纳斯达克100指数发起(QDII)I', company: '南方基金', kind: 'index', share: 'I', alipay: false, alipayStatus: '不可售', direct: true, note: 'I类份额', directQuota: 40, directQuotaNote: 'I类限额 40元/日（2026-12-30 公告自动更新）' },
+ { code: '032025', fee: '0.55%', feeDate: '2026-12-30', name: '南方纳斯达克100指数发起(QDII)T', company: '南方基金', kind: 'index', share: 'T', alipay: false, alipayStatus: '不可售', direct: false, note: 'T类投顾份额 · 12-07 开放（直销+代销，公告未提限额）；t8 限额待核实' },
     { code: '018043', fee: '0.60%', feeDate: '2026-06-26', name: '天弘纳斯达克100指数发起(QDII)A', company: '天弘基金', kind: 'index', share: 'A', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' },
     { code: '018044', fee: '0.80%', feeDate: '2026-06-26', name: '天弘纳斯达克100指数发起(QDII)C', company: '天弘基金', kind: 'index', share: 'C', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' },
  { code: '022525', fee: '0.80%', feeDate: '2026-06-26', name: '天弘纳斯达克100指数发起(QDII)D', company: '天弘基金', kind: 'index', share: 'D', alipay: true, alipayStatus: '正常申购', direct: false, note: 'D类份额 · 蚂蚁专属', alipayQuota: 100, quotaNote: '接口缺数据，公告限购 100元/日' },
@@ -97,8 +97,8 @@ window.NQDATA = {
     { code: '019441', fee: '0.68%', feeDate: '2026-11-30', name: '万家纳斯达克100指数发起式(QDII)A', company: '万家基金', kind: 'index', share: 'A', alipay: true, alipayStatus: '正常申购', direct: true, note: '' },
     { code: '019442', fee: '0.88%', feeDate: '2026-11-30', name: '万家纳斯达克100指数发起式(QDII)C', company: '万家基金', kind: 'index', share: 'C', alipay: true, alipayStatus: '正常申购', direct: true, note: '' },
     { code: '031256', fee: '0.68%', feeDate: '2026-11-30', name: '万家纳斯达克100指数发起式(QDII)T', company: '万家基金', kind: 'index', share: 'T', alipay: false, alipayStatus: '不可售', direct: false, note: 'T类投顾份额 · 暂未开放申购（12-11 公告）' },
-    { code: '019736', fee: '0.66%', feeDate: '2026-03-21', name: '宝盈纳斯达克100指数发起(QDII)A人民币', company: '宝盈基金', kind: 'index', share: 'A', alipay: true, alipayStatus: '正常申购', direct: true, note: '' },
-    { code: '019737', fee: '0.91%', feeDate: '2026-03-21', name: '宝盈纳斯达克100指数发起(QDII)C人民币', company: '宝盈基金', kind: 'index', share: 'C', alipay: true, alipayStatus: '正常申购', direct: true, note: '' }
+    { code: '019736', fee: '0.66%', feeDate: '2026-03-21', name: '宝盈纳斯达克100指数发起(QDII)A人民币', company: '宝盈基金', kind: 'index', share: 'A', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' },
+    { code: '019737', fee: '0.91%', feeDate: '2026-03-21', name: '宝盈纳斯达克100指数发起(QDII)C人民币', company: '宝盈基金', kind: 'index', share: 'C', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' }
   ],
 
   /* excluded: 按需求排除的基金（仅展示、不参与汇总）
@@ -159,6 +159,9 @@ window.NQDATA = {
       { code: '024237', name: '博时纳斯达克100ETF发起式联接(QDII)I人民币' },
       { code: '021838', name: '嘉实纳斯达克100ETF发起联接(QDII)I人民币' },
       { code: '021778', name: '广发纳指100ETF联接(QDII)人民币F' }
+    ] },
+    { group: '待核实候选', reason: '自动发现的新候选基金，待人工核实后决定是否纳入（暂不计入汇总）', items: [
+      { code: '033391', name: '大成纳斯达克100ETF联接(QDII)T' }
     ] }
   ]
 };
