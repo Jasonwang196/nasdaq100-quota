@@ -6,7 +6,7 @@
  *   2) fund123.cn（蚂蚁基金销售官网 = 支付宝基金频道销售主体）—— 支付宝渠道
  *      销售状态（经公共 CORS 代理尽力实时刷新，失败时使用内置快照）
  * 规则：
- *   - 额度 < 5 元/日 → 红色显示，不建议申购
+ *   - 额度 ≤ 1 元/日 → 红色显示，不建议申购（0 < 额度 ≤ 1 元）
  *   - 暂停销售 / 暂停申购 → 红色显示，额度按 0 计
  *   - 接口对部分份额返回限额字段为 0/缺失时，不当作"限购 0 元"，
  *     而是标为"待核实"，并以人工核对修正值（data.js 内置修正）为准
@@ -25,7 +25,7 @@
   var LS_ANT_CACHE = 'nq_ant_cache_v1';
   var LS_SETTINGS = 'nq_settings_v1';
   var ANT_CACHE_TTL = 2 * 60 * 60 * 1000; // 蚂蚁状态缓存 2 小时
-  var NO_ADVICE_BELOW = 5; // 额度 < 5 元/日 → 不建议申购
+  var NO_ADVICE_MAX = 1; // 0 < 额度 ≤ 1 元/日 → 不建议申购、不计入
 
   var FUNDS = (window.NQDATA && window.NQDATA.funds) || [];
   var EXCLUDED = (window.NQDATA && window.NQDATA.excluded) || [];
@@ -81,7 +81,7 @@
     var p = function (n) { return (n < 10 ? '0' : '') + n; };
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
   }
-  function isLowQuota(q) { return q != null && q !== Infinity && q < NO_ADVICE_BELOW; }
+  function isLowQuota(q) { return q != null && q !== Infinity && q <= NO_ADVICE_MAX; }
 
   // ---------------- 实时数据：天天基金申购状态/限额 ----------------
   function loadT8() {
@@ -309,13 +309,13 @@
     return list;
   }
 
-  /* 汇总口径：0 < 额度 < 5 元 → 不建议申购，不计入总额度 */
+  /* 汇总口径：0 < 额度 ≤ 1 元 → 不建议申购，不计入总额度 */
   function sumQuotas(items, pick) {
     var finite = 0, hasInf = false, unknown = 0, n = 0, lowExcluded = 0;
     for (var i = 0; i < items.length; i++) {
       var q = pick(items[i]);
       if (q == null) { unknown++; continue; }
-      if (q !== Infinity && q > 0 && q < NO_ADVICE_BELOW) { lowExcluded++; continue; }
+      if (q !== Infinity && q > 0 && q <= NO_ADVICE_MAX) { lowExcluded++; continue; }
       n++;
       if (q === Infinity) hasInf = true; else finite += q;
     }
@@ -325,7 +325,7 @@
     var s = t.hasInf ? '∞（含不限购）' : fmtYuan(t.finite);
     var extra = [];
     if (t.n) extra.push('计 ' + t.n + ' 只');
-    if (t.lowExcluded) extra.push('剔除 ' + t.lowExcluded + ' 只 &lt;5元（不建议申购，不计入）');
+    if (t.lowExcluded) extra.push('剔除 ' + t.lowExcluded + ' 只 ≤1元（不建议申购，不计入）');
     if (t.unknown) extra.push(t.unknown + ' 只状态未知');
     return s + (extra.length ? ' <span class="sub">(' + extra.join('，') + ')</span>' : '');
   }
@@ -352,7 +352,7 @@
     if (withTag) tag = fresh ? ' <span class="tag-live">实时</span>' : ' <span class="tag-snap">快照</span>';
     return statusDot(status) + '<span class="' + cls + '">' + esc(status) + '</span>' + tag;
   }
-  /* 额度单元格：< 5 元 → 红色 + "不建议申购·不计入"；0 < 额度 < 5 附提醒徽标 */
+  /* 额度单元格：≤ 1 元 → 红色 + "不建议申购·不计入"；0 < 额度 ≤ 1 附提醒徽标 */
   function quotaCellHtml(q, tags) {
     var tagsHtml = (tags || []).map(function (t) {
       return ' <span class="' + t.cls + '">' + esc(t.text) + '</span>';
@@ -362,7 +362,7 @@
     var low = isLowQuota(q);
     var cls = low ? 'quota quota-red' : 'quota';
     var html = '<b class="' + cls + '">' + fmtYuan(q) + '</b><span class="per">/日</span>';
-    if (q !== Infinity && q > 0 && q < NO_ADVICE_BELOW) html += ' <span class="badge badge-warn-quota">不建议申购 · 不计入</span>';
+    if (q !== Infinity && q > 0 && q <= NO_ADVICE_MAX) html += ' <span class="badge badge-warn-quota">不建议申购 · 不计入</span>';
     return html + tagsHtml;
   }
   function kindBadge(f) {
@@ -575,7 +575,7 @@
       else {
         var cls = (r.inc.cls === 'excess') ? 'quota quota-excess' : (r.inc.cls === 'coexist' ? 'quota quota-coexist' : (isLowQuota(r.inc.value) ? 'quota quota-red' : 'quota'));
         incHtml = '<b class="' + cls + '">' + fmtYuan(r.inc.value) + '</b><span class="per">/日</span>' +
-          (r.inc.value !== Infinity && r.inc.value > 0 && r.inc.value < NO_ADVICE_BELOW ? ' <span class="badge badge-warn-quota">不建议申购 · 不计入</span>' : '');
+          (r.inc.value !== Infinity && r.inc.value > 0 && r.inc.value <= NO_ADVICE_MAX ? ' <span class="badge badge-warn-quota">不建议申购 · 不计入</span>' : '');
       }
       var dTags = [];
       if (d.manual) dTags.push({ text: '手动', cls: 'tag-manual' });
@@ -722,7 +722,7 @@
       (f.directQuota != null ? ' · 修正额度 ' + fmtYuan(f.directQuota) + '/日' : '') + '</div>' +
       (f.alipayQuota != null ? '<div>支付宝修正额度：' + fmtYuan(f.alipayQuota) + '/日' + (f.quotaNote ? ' · ' + esc(f.quotaNote) : '') + '</div>' : '') +
       (f.fee != null ? '<div>运作综合费率（年化）：' + esc(f.fee) + '（' + esc(f.feeDate || '') + ' 产品资料概要）</div>' : (f.fee === null ? '<div>运作综合费率（年化）：最新概要未披露</div>' : '')) +
-      '<div>说明：留空=按公告自动；0=0元；数字=元/日；"不限"=不限购。额度 0&lt;q&lt;5 元/日不建议申购且不计入总额。手动修正仅临时生效，点击"刷新数据"后恢复内置修正值。</div>';
+      '<div>说明：留空=按公告自动；0=0元；数字=元/日；"不限"=不限购。额度 0&lt;q≤1 元/日不建议申购且不计入总额。手动修正仅临时生效，点击"刷新数据"后恢复内置修正值。</div>';
     $('edit-modal').style.display = 'flex';
     state.editorCode = code;
   }
