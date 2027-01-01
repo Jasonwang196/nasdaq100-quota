@@ -11,7 +11,7 @@
  * ============================================================================= */
 
 window.NQDATA = {
-  snapshotDate: '2027-01-01',
+  snapshotDate: '2027-01-02',
   snapshotSource: 'fund123.cn（蚂蚁基金销售官网）实测 + 天天基金 Fund_JJJZ_Data.aspx',
 
   /* sharedQuotaGroups: 多份额「共用额度」组——同一只基金多个份额合并计算每日额度（单日单个基金账户合计限额）。
@@ -46,8 +46,8 @@ window.NQDATA = {
    */
   funds: [
     // ---------------- ETF联接基金 ----------------
-    { code: '000834', fee: '1.00%', feeDate: '2026-06-30', name: '大成纳斯达克100ETF联接(QDII)A', company: '大成基金', kind: 'link', share: 'A', alipay: true, alipayStatus: '正常申购', direct: true, note: '' },
-    { code: '008971', fee: '1.30%', feeDate: '2026-06-30', name: '大成纳斯达克100ETF联接(QDII)C', company: '大成基金', kind: 'link', share: 'C', alipay: true, alipayStatus: '正常申购', direct: true, note: '' },
+ { code: '000834', fee: '1.00%', feeDate: '2027-01-01', name: '大成纳斯达克100ETF联接(QDII)A', company: '大成基金', kind: 'link', share: 'A', alipay: true, alipayStatus: '正常申购', direct: true, note: '' },
+ { code: '008971', fee: '1.20%', feeDate: '2027-01-01', name: '大成纳斯达克100ETF联接(QDII)C', company: '大成基金', kind: 'link', share: 'C', alipay: true, alipayStatus: '正常申购', direct: true, note: '' },
  { code: '006479', fee: '1.18%', feeDate: '2026-12-31', name: '广发纳指100ETF联接人民币(QDII)C', company: '广发基金', kind: 'link', share: 'C', alipay: true, alipayStatus: '正常申购', direct: true, note: '' },
  { code: '270042', fee: '1.00%', feeDate: '2026-12-31', name: '广发纳指100ETF联接人民币(QDII)A', company: '广发基金', kind: 'link', share: 'A', alipay: true, alipayStatus: '正常申购', direct: true, note: '' },
  { code: '021778', fee: '1.18%', feeDate: '2026-12-31', name: '广发纳指100ETF联接(QDII)人民币F', company: '广发基金', kind: 'link', share: 'F', alipay: false, alipayStatus: '不可售', direct: false, note: 'F类份额（ETF联接，直销除外）' },
@@ -65,9 +65,9 @@ window.NQDATA = {
  { code: '018967', fee: '0.86%', feeDate: '2026-12-31', name: '汇添富纳斯达克100ETF发起式联接(QDII)人民币C', company: '汇添富基金', kind: 'link', share: 'C', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' },
  { code: '021773', fee: '0.76%', feeDate: '2026-12-31', name: '汇添富纳斯达克100ETF发起式联接(QDII)人民币E', company: '汇添富基金', kind: 'link', share: 'E', alipay: false, alipayStatus: '不可售', direct: false, note: 'E类份额 · 蚂蚁在售' },
  { code: '030574', fee: '0.66%', feeDate: '2026-12-31', name: '汇添富纳斯达克100ETF发起式联接(QDII)人民币T', company: '汇添富基金', kind: 'link', share: 'T', alipay: false, alipayStatus: '不可售', direct: false, note: 'T类投顾份额 · 12-01 起暂停申购（公告）' },
-    { code: '019547', fee: '0.66%', feeDate: '2026-11-27', name: '招商纳斯达克100ETF发起式联接(QDII)A', company: '招商基金', kind: 'link', share: 'A', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' },
-    { code: '019548', fee: '1.06%', feeDate: '2026-11-27', name: '招商纳斯达克100ETF发起式联接(QDII)C', company: '招商基金', kind: 'link', share: 'C', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' },
-    { code: '031611', fee: '0.66%', feeDate: '2026-11-30', name: '招商纳斯达克100ETF发起式联接(QDII)T', company: '招商基金', kind: 'link', share: 'T', alipay: true, alipayStatus: '暂停销售', direct: false, note: 'T类投顾份额 · 当前暂停申购（t8）' },
+ { code: '019547', fee: '0.66%', feeDate: '2027-01-01', name: '招商纳斯达克100ETF发起式联接(QDII)A', company: '招商基金', kind: 'link', share: 'A', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' },
+ { code: '019548', fee: '0.86%', feeDate: '2027-01-01', name: '招商纳斯达克100ETF发起式联接(QDII)C', company: '招商基金', kind: 'link', share: 'C', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' },
+ { code: '031611', fee: '0.66%', feeDate: '2027-01-01', name: '招商纳斯达克100ETF发起式联接(QDII)T', company: '招商基金', kind: 'link', share: 'T', alipay: true, alipayStatus: '暂停销售', direct: false, note: 'T类投顾份额 · 当前暂停申购（t8）' },
  { code: '016532', fee: '0.61%', feeDate: '2026-12-26', name: '嘉实纳斯达克100ETF发起联接(QDII)A人民币', company: '嘉实基金', kind: 'link', share: 'A', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' },
  { code: '016533', fee: '0.81%', feeDate: '2026-12-26', name: '嘉实纳斯达克100ETF发起联接(QDII)C人民币', company: '嘉实基金', kind: 'link', share: 'C', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' },
  { code: '021838', fee: '0.71%', feeDate: '2026-12-26', name: '嘉实纳斯达克100ETF发起联接(QDII)I人民币', company: '嘉实基金', kind: 'link', share: 'I', alipay: false, alipayStatus: '不可售', direct: true, note: 'I类份额 · ETF联接（直销除外）' },
@@ -87,13 +87,13 @@ window.NQDATA = {
  { code: '016453', fee: '0.75%', feeDate: '2026-12-30', name: '南方纳斯达克100指数发起(QDII)C', company: '南方基金', kind: 'index', share: 'C', alipay: true, alipayStatus: '正常申购', direct: true, note: '' },
  { code: '021000', fee: '0.75%', feeDate: '2026-12-30', name: '南方纳斯达克100指数发起(QDII)I', company: '南方基金', kind: 'index', share: 'I', alipay: false, alipayStatus: '不可售', direct: true, note: 'I类份额', directQuota: 40, directQuotaNote: 'I类限额 40元/日（2026-12-30 公告自动更新）' },
  { code: '032025', fee: '0.55%', feeDate: '2026-12-30', name: '南方纳斯达克100指数发起(QDII)T', company: '南方基金', kind: 'index', share: 'T', alipay: false, alipayStatus: '不可售', direct: false, note: 'T类投顾份额 · 12-07 开放（直销+代销，公告未提限额）；t8 限额待核实' },
-    { code: '018043', fee: '0.60%', feeDate: '2026-06-26', name: '天弘纳斯达克100指数发起(QDII)A', company: '天弘基金', kind: 'index', share: 'A', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' },
-    { code: '018044', fee: '0.80%', feeDate: '2026-06-26', name: '天弘纳斯达克100指数发起(QDII)C', company: '天弘基金', kind: 'index', share: 'C', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' },
- { code: '022525', fee: '0.80%', feeDate: '2026-06-26', name: '天弘纳斯达克100指数发起(QDII)D', company: '天弘基金', kind: 'index', share: 'D', alipay: true, alipayStatus: '正常申购', direct: false, note: 'D类份额 · 蚂蚁专属', alipayQuota: 100, quotaNote: '接口缺数据，公告限购 100元/日' },
-    { code: '030178', fee: '0.60%', feeDate: '2026-12-01', name: '天弘纳斯达克100指数发起(QDII)T', company: '天弘基金', kind: 'index', share: 'T', alipay: false, alipayStatus: '不可售', direct: false, note: 'T类投顾份额 · 12-01 开放，单日限 1000 元（11-30 公告）；t8 限额待核实' },
+ { code: '018043', fee: '0.60%', feeDate: '2027-01-01', name: '天弘纳斯达克100指数发起(QDII)A', company: '天弘基金', kind: 'index', share: 'A', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' },
+ { code: '018044', fee: '0.80%', feeDate: '2027-01-01', name: '天弘纳斯达克100指数发起(QDII)C', company: '天弘基金', kind: 'index', share: 'C', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' },
+ { code: '022525', fee: '0.80%', feeDate: '2027-01-01', name: '天弘纳斯达克100指数发起(QDII)D', company: '天弘基金', kind: 'index', share: 'D', alipay: true, alipayStatus: '正常申购', direct: false, note: 'D类份额 · 蚂蚁专属', alipayQuota: 100, quotaNote: '接口缺数据，公告限购 100元/日' },
+ { code: '030178', fee: '0.60%', feeDate: '2027-01-01', name: '天弘纳斯达克100指数发起(QDII)T', company: '天弘基金', kind: 'index', share: 'T', alipay: false, alipayStatus: '不可售', direct: false, note: 'T类投顾份额 · 12-01 开放，单日限 1000 元（11-30 公告）；t8 限额待核实' },
  { code: '019172', fee: '0.62%', feeDate: '2026-12-31', name: '摩根纳斯达克100指数(QDII)人民币A', company: '摩根基金', kind: 'index', share: 'A', alipay: true, alipayStatus: '正常申购', direct: true, note: '', alipayQuota: 1, alipayQuotaOnHalt: true, alipaySgzt: '限大额', quotaNote: '代销限购 1元/日；直销暂停申购' },
  { code: '019173', fee: '0.92%', feeDate: '2026-12-31', name: '摩根纳斯达克100指数(QDII)人民币C', company: '摩根基金', kind: 'index', share: 'C', alipay: true, alipayStatus: '暂停销售', direct: true, note: '' },
-    { code: '160213', fee: '1.01%', feeDate: '2026-09-21', name: '国泰纳斯达克100指数', company: '国泰基金', kind: 'index', share: 'LOF', alipay: true, alipayStatus: '正常申购', direct: true, note: '' },
+ { code: '160213', fee: '1.01%', feeDate: '2027-01-01', name: '国泰纳斯达克100指数', company: '国泰基金', kind: 'index', share: 'LOF', alipay: true, alipayStatus: '正常申购', direct: true, note: '' },
  { code: '019441', fee: '0.68%', feeDate: '2026-12-31', name: '万家纳斯达克100指数发起式(QDII)A', company: '万家基金', kind: 'index', share: 'A', alipay: true, alipayStatus: '正常申购', direct: true, note: '' },
  { code: '019442', fee: '0.88%', feeDate: '2026-12-31', name: '万家纳斯达克100指数发起式(QDII)C', company: '万家基金', kind: 'index', share: 'C', alipay: true, alipayStatus: '正常申购', direct: true, note: '' },
  { code: '031256', fee: '0.68%', feeDate: '2026-12-31', name: '万家纳斯达克100指数发起式(QDII)T', company: '万家基金', kind: 'index', share: 'T', alipay: false, alipayStatus: '不可售', direct: false, note: 'T类投顾份额 · 暂未开放申购（12-11 公告）' },
